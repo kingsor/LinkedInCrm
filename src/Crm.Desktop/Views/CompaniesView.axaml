@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Crm.Desktop.ViewModels"
+             x:Class="Crm.Desktop.Views.CompaniesView"
+             x:DataType="vm:CompaniesViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" ColumnDefinitions="*,16,*" Margin="16">
+    <TextBlock Grid.ColumnSpan="3" Classes="h1" Text="Aziende" Margin="0,0,0,10" />
+
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="10" Margin="0,0,0,8">
+      <TextBox Width="300" PlaceholderText="Cerca azienda…" Text="{Binding SearchText}" />
+      <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding TotalCount, StringFormat='{}{0} aziende'}" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Spacing="4">
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" MinHeight="3" />
+      <TextBlock Classes="error" Text="{Binding ErrorMessage}"
+                 IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+
+    <DataGrid Grid.Row="3" ItemsSource="{Binding Companies}" SelectedItem="{Binding SelectedCompany}"
+              IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" GridLinesVisibility="Horizontal">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Azienda" Width="3*" Binding="{ReflectionBinding Name}" />
+        <DataGridTextColumn Header="Contatti" Width="*" Binding="{ReflectionBinding ContactCount}" />
+        <DataGridTextColumn Header="Ultima interazione" Width="2*" Binding="{ReflectionBinding LastInteractionAt, Converter={StaticResource LocalTime}, ConverterParameter=dd/MM/yyyy}" />
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <DataGrid Grid.Row="3" Grid.Column="2" ItemsSource="{Binding CompanyContacts}"
+              IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False" GridLinesVisibility="Horizontal">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Nome" Width="2*" Binding="{ReflectionBinding FullName}" />
+        <DataGridTextColumn Header="Ruolo" Width="2*" Binding="{ReflectionBinding Position}" />
+        <DataGridTextColumn Header="Ultima interazione" Width="*" Binding="{ReflectionBinding LastInteractionAt, Converter={StaticResource LocalTime}, ConverterParameter=dd/MM/yyyy}" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Crm.Desktop.ViewModels"
+             x:Class="Crm.Desktop.Views.InsightsView"
+             x:DataType="vm:InsightsViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="16">
+    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,0,10">
+      <TextBlock Classes="h1" Text="Insight" />
+      <Button Content="Aggiorna" Command="{Binding RefreshCommand}" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Spacing="4">
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" MinHeight="3" />
+      <TextBlock Classes="error" Text="{Binding ErrorMessage}"
+                 IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+
+    <!-- Metriche -->
+    <WrapPanel Grid.Row="2" Margin="0,4,0,12">
+      <Border Classes="card" Margin="0,0,10,10" MinWidth="140">
+        <StackPanel><TextBlock Classes="metric" Text="{Binding Summary.Contacts}" /><TextBlock Classes="muted" Text="contatti" /></StackPanel>
+      </Border>
+      <Border Classes="card" Margin="0,0,10,10" MinWidth="140">
+        <StackPanel><TextBlock Classes="metric" Text="{Binding Summary.Connections}" /><TextBlock Classes="muted" Text="collegamenti" /></StackPanel>
+      </Border>
+      <Border Classes="card" Margin="0,0,10,10" MinWidth="140">
+        <StackPanel><TextBlock Classes="metric" Text="{Binding Summary.Companies}" /><TextBlock Classes="muted" Text="aziende" /></StackPanel>
+      </Border>
+      <Border Classes="card" Margin="0,0,10,10" MinWidth="140">
+        <StackPanel><TextBlock Classes="metric" Text="{Binding Summary.Messages}" /><TextBlock Classes="muted" Text="messaggi" /></StackPanel>
+      </Border>
+      <Border Classes="card" Margin="0,0,10,10" MinWidth="140">
+        <StackPanel><TextBlock Classes="metric" Text="{Binding Summary.InteractionsLast30Days}" /><TextBlock Classes="muted" Text="interazioni (30 gg)" /></StackPanel>
+      </Border>
+      <Border Classes="card" Margin="0,0,10,10" MinWidth="140">
+        <StackPanel><TextBlock Classes="metric" Text="{Binding Summary.PendingInvitations}" /><TextBlock Classes="muted" Text="inviti in sospeso" /></StackPanel>
+      </Border>
+    </WrapPanel>
+
+    <TabControl Grid.Row="3">
+      <TabItem Header="Da ricontattare">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,8">
+            <TextBlock VerticalAlignment="Center" Text="Nessun messaggio da almeno" />
+            <ComboBox ItemsSource="{Binding MonthOptions}" SelectedItem="{Binding DormantMonths}" Width="80" />
+            <TextBlock VerticalAlignment="Center" Text="mesi" />
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding Dormant}" IsReadOnly="True" AutoGenerateColumns="False" GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Nome" Width="2*" Binding="{ReflectionBinding FullName}" />
+              <DataGridTextColumn Header="Azienda" Width="2*" Binding="{ReflectionBinding CompanyName}" />
+              <DataGridTextColumn Header="Ruolo" Width="2*" Binding="{ReflectionBinding Position}" />
+              <DataGridTextColumn Header="Ultimo messaggio" Width="*" Binding="{ReflectionBinding LastMessageAt, Converter={StaticResource LocalTime}, ConverterParameter=dd/MM/yyyy}" />
+              <DataGridTextColumn Header="Messaggi" Width="80" Binding="{ReflectionBinding MessageCount}" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Mai contattati">
+        <DataGrid ItemsSource="{Binding NeverContacted}" IsReadOnly="True" AutoGenerateColumns="False" GridLinesVisibility="Horizontal">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Nome" Width="2*" Binding="{ReflectionBinding FullName}" />
+            <DataGridTextColumn Header="Azienda" Width="2*" Binding="{ReflectionBinding CompanyName}" />
+            <DataGridTextColumn Header="Ruolo" Width="2*" Binding="{ReflectionBinding Position}" />
+            <DataGridTextColumn Header="Collegato il" Width="*" Binding="{ReflectionBinding ConnectedOn, Converter={StaticResource LocalTime}}" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+
+      <TabItem Header="Aziende principali">
+        <DataGrid ItemsSource="{Binding TopCompanies}" IsReadOnly="True" AutoGenerateColumns="False" GridLinesVisibility="Horizontal">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Azienda" Width="3*" Binding="{ReflectionBinding Name}" />
+            <DataGridTextColumn Header="Contatti" Width="*" Binding="{ReflectionBinding ContactCount}" />
+            <DataGridTextColumn Header="Ultima interazione" Width="2*" Binding="{ReflectionBinding LastInteractionAt, Converter={StaticResource LocalTime}, ConverterParameter=dd/MM/yyyy}" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+
+      <TabItem Header="Inviti in sospeso">
+        <DataGrid ItemsSource="{Binding PendingInvitations}" IsReadOnly="True" AutoGenerateColumns="False" GridLinesVisibility="Horizontal">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Nome" Width="2*" Binding="{ReflectionBinding FullName}" />
+            <DataGridTextColumn Header="Inviato il" Width="*" Binding="{ReflectionBinding SentAt, Converter={StaticResource LocalTime}, ConverterParameter=dd/MM/yyyy}" />
+            <DataGridTextColumn Header="Messaggio" Width="4*" Binding="{ReflectionBinding Message}" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+
+      <TabItem Header="Cambi di lavoro">
+        <DataGrid ItemsSource="{Binding JobChanges}" IsReadOnly="True" AutoGenerateColumns="False" GridLinesVisibility="Horizontal">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Nome" Width="2*" Binding="{ReflectionBinding FullName}" />
+            <DataGridTextColumn Header="Cambio" Width="4*" Binding="{ReflectionBinding Description}" />
+            <DataGridTextColumn Header="Rilevato il" Width="*" Binding="{ReflectionBinding DetectedAt, Converter={StaticResource LocalTime}, ConverterParameter=dd/MM/yyyy}" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+
+      <TabItem Header="Collegamenti per anno">
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding ConnectionsByYear}" Margin="0,8">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:YearBar">
+                <Grid ColumnDefinitions="60,*,60" Margin="0,3">
+                  <TextBlock Text="{Binding Year}" VerticalAlignment="Center" />
+                  <ProgressBar Grid.Column="1" Minimum="0" Maximum="{Binding Max}" Value="{Binding Count}" Height="14" />
+                  <TextBlock Grid.Column="2" Text="{Binding Count}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

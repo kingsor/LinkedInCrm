@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Crm.Desktop.ViewModels"
+        x:Class="Crm.Desktop.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="LinkedIn CRM"
+        Width="1360" Height="840" MinWidth="980" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="220,*">
+    <Border Background="#10808080" BorderBrush="#30808080" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="h1" Text="LinkedIn CRM" Margin="18,22,18,18" />
+        <ListBox ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:NavItem">
+              <TextBlock Text="{Binding Label}" Margin="6,6" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+    <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" />
+  </Grid>
+</Window>

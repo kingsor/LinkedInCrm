@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Crm.Desktop.ViewModels"
+             x:Class="Crm.Desktop.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <StackPanel Margin="16" Spacing="10" MaxWidth="600" HorizontalAlignment="Left">
+    <TextBlock Classes="h1" Text="Impostazioni" />
+
+    <TextBlock Text="URL dell'API" />
+    <TextBox PlaceholderText="http://localhost:5080" Text="{Binding BaseUrl}" />
+    <TextBlock Classes="muted" TextWrapping="Wrap"
+               Text="Locale: http://localhost:5080 · Docker: http://localhost:5080 · VPS: https://crm.tuodominio.it" />
+
+    <TextBlock Text="API key (header X-Api-Key)" Margin="0,8,0,0" />
+    <TextBox PasswordChar="•" PlaceholderText="Vuota se l'API non la richiede" Text="{Binding ApiKey}" />
+
+    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+      <Button Content="Salva" Command="{Binding SaveCommand}" />
+      <Button Content="Salva e prova connessione" Command="{Binding TestConnectionCommand}" />
+    </StackPanel>
+
+    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" MinHeight="3" />
+    <TextBlock Text="{Binding StatusMessage}" FontWeight="SemiBold" TextWrapping="Wrap" />
+    <TextBlock Classes="error" Text="{Binding ErrorMessage}"
+               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+  </StackPanel>
+</UserControl>

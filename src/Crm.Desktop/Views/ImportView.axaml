@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Crm.Desktop.ViewModels"
+             xmlns:sys="using:System"
+             x:Class="Crm.Desktop.Views.ImportView"
+             x:DataType="vm:ImportViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16" Spacing="10" MaxWidth="900" HorizontalAlignment="Left">
+      <TextBlock Classes="h1" Text="Import da LinkedIn" />
+
+      <Border Classes="card">
+        <StackPanel Spacing="4">
+          <TextBlock FontWeight="SemiBold" Text="Come ottenere l'export" />
+          <TextBlock TextWrapping="Wrap" Text="Su LinkedIn: Impostazioni → Privacy dei dati → Ottieni una copia dei tuoi dati. Scegli l'archivio completo (include i messaggi) oppure seleziona Collegamenti, Messaggi e Inviti. Riceverai un'email con il link allo ZIP." />
+          <TextBlock TextWrapping="Wrap" Classes="muted" Text="Puoi caricare lo ZIP così com'è oppure un singolo CSV. Reimportare un export più recente aggiorna i contatti senza creare duplicati e rileva i cambi di azienda." />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Button Content="Scegli file…" Command="{Binding SelectFileCommand}" />
+        <TextBlock VerticalAlignment="Center" Text="{Binding SelectedFileName}" />
+      </StackPanel>
+      <Button Content="Avvia import" Command="{Binding ImportCommand}" />
+
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" MinHeight="3" />
+      <TextBlock Text="{Binding StatusMessage}" FontWeight="SemiBold" />
+      <TextBlock Classes="error" Text="{Binding ErrorMessage}"
+                 IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <ItemsControl ItemsSource="{Binding ResultLines}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="sys:String">
+            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Classes="h2" Text="Import precedenti" />
+      <DataGrid ItemsSource="{Binding Runs}" IsReadOnly="True" AutoGenerateColumns="False" MaxHeight="320" GridLinesVisibility="Horizontal">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Data" Width="*" Binding="{ReflectionBinding StartedAt, Converter={StaticResource LocalTime}}" />
+          <DataGridTextColumn Header="File" Width="2*" Binding="{ReflectionBinding Source}" />
+          <DataGridTextColumn Header="Nuovi" Width="80" Binding="{ReflectionBinding ContactsCreated}" />
+          <DataGridTextColumn Header="Aggiornati" Width="100" Binding="{ReflectionBinding ContactsUpdated}" />
+          <DataGridTextColumn Header="Interazioni" Width="100" Binding="{ReflectionBinding InteractionsCreated}" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

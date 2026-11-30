@@ -1,0 +1,55 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Crm.Desktop.ViewModels"
+             xmlns:views="using:Crm.Desktop.Views"
+             xmlns:conv="using:Crm.Desktop.Converters"
+             x:Class="Crm.Desktop.App"
+             RequestedThemeVariant="Default">
+
+  <Application.Resources>
+    <conv:LocalTimeConverter x:Key="LocalTime" />
+    <conv:EnumLabelConverter x:Key="EnumLabel" />
+  </Application.Resources>
+
+  <!-- Ogni ViewModel di pagina viene mostrato con la sua View -->
+  <Application.DataTemplates>
+    <DataTemplate DataType="{x:Type vm:ContactsViewModel}"><views:ContactsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CompaniesViewModel}"><views:CompaniesView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:InsightsViewModel}"><views:InsightsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ImportViewModel}"><views:ImportView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+  </Application.DataTemplates>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,12,0,4" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Opacity" Value="0.7" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="IndianRed" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="#14808080" />
+      <Setter Property="BorderBrush" Value="#30808080" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.metric">
+      <Setter Property="FontSize" Value="26" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </Application.Styles>
+</Application>

@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Crm.Desktop.ViewModels"
+             xmlns:c="using:Crm.Contracts"
+             x:Class="Crm.Desktop.Views.ContactsView"
+             x:DataType="vm:ContactsViewModel">
+  <Grid ColumnDefinitions="3*,6,2*" Margin="16">
+
+    <!-- ===== Lista contatti ===== -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+      <TextBlock Classes="h1" Text="Contatti" Margin="0,0,0,10" />
+
+      <WrapPanel Grid.Row="1" Orientation="Horizontal">
+        <TextBox Width="300" Margin="0,0,8,8" PlaceholderText="Cerca nome, azienda, ruolo, email…" Text="{Binding SearchText}" />
+        <ComboBox Width="170" Margin="0,0,8,8" PlaceholderText="Filtra per tag"
+                  ItemsSource="{Binding AllTags}" SelectedItem="{Binding FilterTag}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="c:TagDto">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <ComboBox Width="190" Margin="0,0,8,8" ItemsSource="{Binding SortOptions}" SelectedIndex="{Binding SortIndex}" />
+        <CheckBox Margin="0,0,8,8" Content="Solo collegamenti" IsChecked="{Binding OnlyConnections}" />
+        <Button Margin="0,0,8,8" Content="Azzera filtri" Command="{Binding ClearFiltersCommand}" />
+      </WrapPanel>
+
+      <StackPanel Grid.Row="2" Spacing="4">
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" MinHeight="3" />
+        <TextBlock Classes="error" Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+
+      <DataGrid Grid.Row="3" Margin="0,6"
+                ItemsSource="{Binding Contacts}"
+                SelectedItem="{Binding SelectedContact}"
+                IsReadOnly="True" AutoGenerateColumns="False"
+                CanUserSortColumns="False" GridLinesVisibility="Horizontal">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Nome" Width="2*" Binding="{ReflectionBinding FullName}" />
+          <DataGridTextColumn Header="Azienda" Width="2*" Binding="{ReflectionBinding CompanyName}" />
+          <DataGridTextColumn Header="Ruolo" Width="2*" Binding="{ReflectionBinding Position}" />
+          <DataGridTextColumn Header="Collegato il" Width="*" Binding="{ReflectionBinding ConnectedOn, Converter={StaticResource LocalTime}}" />
+          <DataGridTextColumn Header="Ultima interazione" Width="*" Binding="{ReflectionBinding LastInteractionAt, Converter={StaticResource LocalTime}, ConverterParameter=dd/MM/yyyy}" />
+          <DataGridTextColumn Header="#" Width="60" Binding="{ReflectionBinding InteractionCount}" />
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button Content="◀" Command="{Binding PreviousPageCommand}" />
+        <TextBlock VerticalAlignment="Center" Text="{Binding PageInfo}" />
+        <Button Content="▶" Command="{Binding NextPageCommand}" />
+      </StackPanel>
+    </Grid>
+
+    <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
+
+    <!-- ===== Dettaglio contatto ===== -->
+    <TextBlock Grid.Column="2" Classes="muted" Margin="12,48,0,0" TextWrapping="Wrap"
+               Text="Seleziona un contatto per vedere dettagli, tag e cronologia."
+               IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNull}}" />
+
+    <ScrollViewer Grid.Column="2" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <StackPanel Spacing="8" Margin="12,0,8,0">
+        <TextBlock Classes="h1" Text="{Binding Detail.FullName}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" Text="{Binding Detail.Position}" TextWrapping="Wrap" />
+        <TextBlock FontWeight="SemiBold" Text="{Binding Detail.CompanyName}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="Apri su LinkedIn" Command="{Binding OpenLinkedInCommand}" />
+          <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding StatusMessage}" />
+        </StackPanel>
+
+        <Border Classes="card">
+          <Grid ColumnDefinitions="*,*,*,2*" RowDefinitions="Auto,Auto">
+            <TextBlock Classes="metric" Text="{Binding Detail.Stats.Messages}" />
+            <TextBlock Grid.Row="1" Classes="muted" Text="messaggi" />
+            <TextBlock Grid.Column="1" Classes="metric" Text="{Binding Detail.Stats.Inbound}" />
+            <TextBlock Grid.Column="1" Grid.Row="1" Classes="muted" Text="ricevuti" />
+            <TextBlock Grid.Column="2" Classes="metric" Text="{Binding Detail.Stats.Outbound}" />
+            <TextBlock Grid.Column="2" Grid.Row="1" Classes="muted" Text="inviati" />
+            <TextBlock Grid.Column="3" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Bottom"
+                       Text="{Binding Detail.Stats.LastInteractionAt, Converter={StaticResource LocalTime}}" />
+            <TextBlock Grid.Column="3" Grid.Row="1" Classes="muted" Text="ultima interazione" />
+          </Grid>
+        </Border>
+
+        <TextBlock Classes="h2" Text="Dati" />
+        <TextBox PlaceholderText="Email" Text="{Binding EditEmail}" />
+        <TextBox PlaceholderText="Ruolo" Text="{Binding EditPosition}" />
+        <TextBox PlaceholderText="Azienda" Text="{Binding EditCompany}" />
+        <TextBox PlaceholderText="Note" Text="{Binding EditNotes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" />
+        <Button Content="Salva dati" Command="{Binding SaveContactCommand}" />
+
+        <TextBlock Classes="h2" Text="Tag" />
+        <ItemsControl ItemsSource="{Binding TagSelections}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TagSelection">
+              <CheckBox Margin="0,0,12,0" Content="{Binding Tag.Name}" IsChecked="{Binding IsSelected}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBox Width="160" PlaceholderText="Nuovo tag" Text="{Binding NewTagName}" />
+          <Button Content="Crea" Command="{Binding CreateTagCommand}" />
+          <Button Content="Salva tag" Command="{Binding SaveTagsCommand}" />
+        </StackPanel>
+
+        <TextBlock Classes="h2" Text="Aggiungi interazione" />
+        <ComboBox Width="160" ItemsSource="{Binding ManualInteractionTypes}" SelectedItem="{Binding NewInteractionType}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="c:InteractionType">
+              <TextBlock Text="{Binding Converter={StaticResource EnumLabel}}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBox PlaceholderText="Cosa è successo?" Text="{Binding NewInteractionText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" />
+        <Button Content="Aggiungi" Command="{Binding AddInteractionCommand}" />
+
+        <TextBlock Classes="h2" Text="Cronologia" />
+        <ItemsControl ItemsSource="{Binding Interactions}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="c:InteractionDto">
+              <Border Classes="card" Margin="0,0,0,6">
+                <StackPanel Spacing="3">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Type, Converter={StaticResource EnumLabel}}" />
+                    <TextBlock Classes="muted" Text="{Binding Direction, Converter={StaticResource EnumLabel}}" />
+                    <TextBlock Classes="muted" Text="{Binding OccurredAt, Converter={StaticResource LocalTime}}" />
+                  </StackPanel>
+                  <TextBlock FontStyle="Italic" TextWrapping="Wrap" Text="{Binding Subject}"
+                             IsVisible="{Binding Subject, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock TextWrapping="Wrap" MaxLines="10" TextTrimming="CharacterEllipsis" Text="{Binding Content}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
